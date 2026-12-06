@@ -13,7 +13,7 @@
         app-misc/handy as its preferred typing tool on KDE Wayland.
     </longdescription>
     <upstream>
-        <bugs-to>https://github.com/Sporif/KWtype/issues</bugs-to>
-        <remote-id type="github">Sporif/KWtype</remote-id>
+        <bugs-to>https://github.com/sarahmeow86/KWtype/issues</bugs-to>
+        <remote-id type="github">sarahmeow86/KWtype</remote-id>
     </upstream>
 </pkgmetadata>

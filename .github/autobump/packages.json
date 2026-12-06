@@ -40,8 +40,8 @@
 		"repo": "sezanzeb/input-remapper"
 	},
 	"gui-apps/kwtype": {
-		"type": "github-commit",
-		"repo": "Sporif/KWtype"
+		"type": "github-release",
+		"repo": "sarahmeow86/KWtype"
 	},
 	"media-tv/hypnotix": {
 		"type": "mint",
