@@ -12,6 +12,10 @@ HOMEPAGE="https://github.com/Sporif/KWtype"
 SRC_URI="https://github.com/Sporif/KWtype/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
 S="${WORKDIR}/KWtype-${COMMIT}"
 
+PATCHES=(
+	"${FILESDIR}"/${PN}-layout-aware-fallback.patch
+)
+
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="~amd64"

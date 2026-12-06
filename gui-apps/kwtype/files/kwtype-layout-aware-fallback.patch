@@ -1,0 +1,405 @@
+From d5f53f1783c12545f4c9827ec0b5e13a26b1f649 Mon Sep 17 00:00:00 2001
+From: sarahmeow1986 <saretta1986@proton.me>
+Date: Sun, 6 Dec 2026 08:10:05 +0100
+Subject: [PATCH] Type missing characters with Caps Lock or dead keys
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When a character has no key on any layout, KWtype fell back to
+CTRL+SHIFT+U <hex>. Clients that do not implement that shortcut get the
+raw hex digits, and terminals read CTRL+U as "kill line", deleting the
+text already typed: "È" became "c8" and part of the sentence vanished.
+
+Before the fallback, try two layout-aware strategies, each verified by
+replaying the key events on a fresh xkb_state of the user's keymap:
+
+- a key that gives the character with Caps Lock on (È from è on an
+  Italian layout), used only if the keymap really capitalises it
+- a dead key followed by a base key that compose into the character
+  (ê = dead_circumflex + e), checked against the user's compose table
+
+CTRL+SHIFT+U stays as the last resort for characters with no other way.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HZEG6Ej1uEMfD46AmzRN5E
+---
+ src/main.cpp | 136 +++++++++++++++++++++++++++--------------------
+ src/main.h   |   2 +
+ src/xkb.h    | 146 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 222 insertions(+), 62 deletions(-)
+
+diff --git a/src/main.cpp b/src/main.cpp
+index 57039f4..6929c37 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -150,6 +150,66 @@ static bool isCapsLockActive()
+     return false;
+ }
+ 
++void KWtype::switchLayout(uint32_t targetLayout, uint32_t &currentLayout)
++{
++    if (currentLayout == targetLayout)
++        return;
++    // Wayland roundtrip: ensure the compositor has processed all
++    // pending FakeInput key events before switching the layout.
++    // FakeInput travels via the Wayland socket while setLayout
++    // uses DBus — without this sync the compositor may apply
++    // the layout change before the previous key event.
++    wl_display_roundtrip_queue(m_connectionThreadObject->display(),
++                               *m_eventQueue);
++    kwinSetLayout(targetLayout);
++    // Wait until KWin confirms the layout change
++    bool switched = false;
++    for (int i = 0; i < 50; i++) {
++        sleep(5);
++        if (kwinGetLayout() == targetLayout) {
++            switched = true;
++            break;
++        }
++    }
++    if (!switched) {
++        std::cerr << "Warning: KWin did not confirm layout switch to "
++                  << targetLayout << " within timeout; "
++                  "subsequent characters may be typed incorrectly\n";
++    }
++    sleep(20);
++    currentLayout = targetLayout;
++}
++
++bool KWtype::typeCode(quint32 level, quint32 linuxKey)
++{
++    switch (level) {
++    case 0:
++        sendKey(linuxKey);
++        break;
++    case 1:
++        keyPress(KEY_LEFTSHIFT);
++        sendKey(linuxKey);
++        keyRelease(KEY_LEFTSHIFT);
++        break;
++    case 2:
++        keyPress(KEY_RIGHTALT);
++        sendKey(linuxKey);
++        keyRelease(KEY_RIGHTALT);
++        break;
++    case 3:
++        keyPress(KEY_LEFTSHIFT);
++        keyPress(KEY_RIGHTALT);
++        sendKey(linuxKey);
++        keyRelease(KEY_LEFTSHIFT);
++        keyRelease(KEY_RIGHTALT);
++        break;
++    default:
++        std::cerr << "Unsupported key level: " << (level + 1) << ", key code: " << linuxKey << "\n";
++        return false;
++    }
++    return true;
++}
++
+ int KWtype::handleText(const QStringList& text)
+ {
+     auto ret = 0;
+@@ -186,8 +246,25 @@ int KWtype::handleText(const QStringList& text)
+             }
+ 
+             auto keycode = xkb->keycodeFromKeysym(keysym, currentLayout);
+-            if (!keycode) {
+-                // Type using CTRL+SHIFT+U <UNICODE HEX>
++            if (keycode) {
++                switchLayout(keycode->layout, currentLayout);
++                if (!typeCode(keycode->level, keycode->code))
++                    ret = 2;
++            } else if (auto capsCode = xkb->capsLockCodeFromKeysym(keysym, currentLayout)) {
++                // Not on the keymap, but its key with Caps Lock on gives it (È from è)
++                switchLayout(capsCode->layout, currentLayout);
++                sendKey(KEY_CAPSLOCK);
++                if (!typeCode(capsCode->level, capsCode->code))
++                    ret = 2;
++                sendKey(KEY_CAPSLOCK);
++            } else if (auto deadSequence = xkb->deadKeySequenceFromChar(ch, currentLayout)) {
++                // Compose it the way a user would: dead key, then base key (ê = ^ + e)
++                switchLayout(deadSequence->first.layout, currentLayout);
++                if (!typeCode(deadSequence->first.level, deadSequence->first.code) || !typeCode(deadSequence->second.level, deadSequence->second.code))
++                    ret = 2;
++            } else {
++                // Last resort: CTRL+SHIFT+U <UNICODE HEX>. Only works in clients
++                // that implement it; terminals read CTRL+U as "kill line".
+                 keyPress(KEY_LEFTCTRL);
+                 keyPress(KEY_LEFTSHIFT);
+                 sendKey(KEY_U);
+@@ -203,61 +280,6 @@ int KWtype::handleText(const QStringList& text)
+                 continue;
+             }
+ 
+-            // Switch layout via KWin DBus if needed
+-            uint32_t targetLayout = keycode->layout;
+-            if (currentLayout != targetLayout) {
+-                // Wayland roundtrip: ensure the compositor has processed all
+-                // pending FakeInput key events before switching the layout.
+-                // FakeInput travels via the Wayland socket while setLayout
+-                // uses DBus — without this sync the compositor may apply
+-                // the layout change before the previous key event.
+-                wl_display_roundtrip_queue(m_connectionThreadObject->display(),
+-                                           *m_eventQueue);
+-                kwinSetLayout(targetLayout);
+-                // Wait until KWin confirms the layout change
+-                bool switched = false;
+-                for (int i = 0; i < 50; i++) {
+-                    sleep(5);
+-                    if (kwinGetLayout() == targetLayout) {
+-                        switched = true;
+-                        break;
+-                    }
+-                }
+-                if (!switched) {
+-                    std::cerr << "Warning: KWin did not confirm layout switch to "
+-                              << targetLayout << " within timeout; "
+-                              "subsequent characters may be typed incorrectly\n";
+-                }
+-                sleep(20);
+-                currentLayout = targetLayout;
+-            }
+-
+-            switch (keycode->level) {
+-            case 0:
+-                sendKey(keycode->code);
+-                break;
+-            case 1:
+-                keyPress(KEY_LEFTSHIFT);
+-                sendKey(keycode->code);
+-                keyRelease(KEY_LEFTSHIFT);
+-                break;
+-            case 2:
+-                keyPress(KEY_RIGHTALT);
+-                sendKey(keycode->code);
+-                keyRelease(KEY_RIGHTALT);
+-                break;
+-            case 3:
+-                keyPress(KEY_LEFTSHIFT);
+-                keyPress(KEY_RIGHTALT);
+-                sendKey(keycode->code);
+-                keyRelease(KEY_LEFTSHIFT);
+-                keyRelease(KEY_RIGHTALT);
+-                break;
+-            default:
+-                std::cerr << "Unsupported key level: " << (keycode->level + 1) << ", key code: " << keycode->code << "\n";
+-                ret = 2;
+-                break;
+-            }
+             if (keyDelay != 0 && (stringIdx != stringFinalIdx || chIdx != chFinalIdx)) {
+                 sleep(keyDelay);
+             }
+diff --git a/src/main.h b/src/main.h
+index 7a0d8bf..4a55fea 100644
+--- a/src/main.h
++++ b/src/main.h
+@@ -24,6 +24,8 @@ public:
+     void keyPress(quint32 linuxKey);
+     void keyRelease(quint32 linuxKey);
+     void sendKey(quint32 linuxKey);
++    bool typeCode(quint32 level, quint32 linuxKey);
++    void switchLayout(uint32_t targetLayout, uint32_t &currentLayout);
+     int handleText(const QStringList& text);
+ 
+     bool noFlush = false;
+diff --git a/src/xkb.h b/src/xkb.h
+index 4db7fe5..c29285c 100644
+--- a/src/xkb.h
++++ b/src/xkb.h
+@@ -1,10 +1,17 @@
+ #pragma once
+ 
++#include <cstdlib>
+ #include <iostream>
++#include <memory>
++#include <optional>
++#include <utility>
++#include <vector>
+ 
+ #include <xkbcommon/xkbcommon.h>
++#include <xkbcommon/xkbcommon-compose.h>
+ #include <xkbcommon/xkbcommon-keysyms.h>
+ 
++#include <linux/input-event-codes.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
+ 
+@@ -28,23 +35,43 @@ namespace
+             return xkb_context_unref(context);
+         }
+     };
++    struct XKBComposeTableDeleter {
++        void operator()(struct xkb_compose_table *table) const
++        {
++            return xkb_compose_table_unref(table);
++        }
++    };
++    struct XKBComposeStateDeleter {
++        void operator()(struct xkb_compose_state *state) const
++        {
++            return xkb_compose_state_unref(state);
++        }
++    };
+     using ScopedXKBState = std::unique_ptr<struct xkb_state, XKBStateDeleter>;
+     using ScopedXKBKeymap = std::unique_ptr<struct xkb_keymap, XKBKeymapDeleter>;
+     using ScopedXKBContext = std::unique_ptr<struct xkb_context, XKBContextDeleter>;
++    using ScopedXKBComposeTable = std::unique_ptr<struct xkb_compose_table, XKBComposeTableDeleter>;
++    using ScopedXKBComposeState = std::unique_ptr<struct xkb_compose_state, XKBComposeStateDeleter>;
+ }
+ 
+ class Xkb
+ {
+ public:
++    // The offset between KEY_* numbering, and keycodes in the XKB evdev dataset.
++    static constexpr uint EVDEV_OFFSET = 8;
++    // Levels typed by KWtype: none, Shift, AltGr, Shift+AltGr.
++    static constexpr uint TYPED_LEVELS = 4;
++
+     struct Code {
+-        const uint32_t level;
+-        const uint32_t code;
+-        const uint32_t layout;
++        uint32_t level;
++        uint32_t code;
++        uint32_t layout;
+     };
++
+     std::optional<Code> keycodeFromKeysym(xkb_keysym_t keysym, uint32_t preferredLayout = 0)
+     {
+-        // The offset between KEY_* numbering, and keycodes in the XKB evdev dataset.
+-        static const uint EVDEV_OFFSET = 8;
++        if (!m_keymap)
++            return {};
+ 
+         auto num_layouts = xkb_keymap_num_layouts(m_keymap.get());
+         const xkb_keycode_t max = xkb_keymap_max_keycode(m_keymap.get());
+@@ -71,6 +98,98 @@ public:
+         return {};
+     }
+ 
++    // Keysym the compositor produces for a key typed the way KWtype types it:
++    // on the given layout, at the given level, optionally with Caps Lock on.
++    // This replays the same key events on a fresh xkb_state, so key types,
++    // Caps Lock behaviour and level switches all come from the real keymap.
++    xkb_keysym_t simulatedKeysym(uint32_t code, uint32_t layout, uint32_t level, bool capsLock)
++    {
++        if (!m_keymap)
++            return XKB_KEY_NoSymbol;
++        ScopedXKBState state(xkb_state_new(m_keymap.get()));
++        if (!state)
++            return XKB_KEY_NoSymbol;
++        xkb_state_update_mask(state.get(), 0, 0, 0, 0, 0, layout);
++        if (capsLock) {
++            xkb_state_update_key(state.get(), KEY_CAPSLOCK + EVDEV_OFFSET, XKB_KEY_DOWN);
++            xkb_state_update_key(state.get(), KEY_CAPSLOCK + EVDEV_OFFSET, XKB_KEY_UP);
++        }
++        if (level == 1 || level == 3)
++            xkb_state_update_key(state.get(), KEY_LEFTSHIFT + EVDEV_OFFSET, XKB_KEY_DOWN);
++        if (level == 2 || level == 3)
++            xkb_state_update_key(state.get(), KEY_RIGHTALT + EVDEV_OFFSET, XKB_KEY_DOWN);
++        return xkb_state_key_get_one_sym(state.get(), code + EVDEV_OFFSET);
++    }
++
++    // A key that produces the keysym when typed with Caps Lock on, e.g. È from
++    // the è key on an Italian layout. Only returned if the keymap really does so:
++    // on some layouts Caps Lock selects the shifted level instead (digits on AZERTY).
++    std::optional<Code> capsLockCodeFromKeysym(xkb_keysym_t keysym, uint32_t preferredLayout = 0)
++    {
++        if (!m_keymap)
++            return {};
++        auto num_layouts = xkb_keymap_num_layouts(m_keymap.get());
++        const xkb_keycode_t max = xkb_keymap_max_keycode(m_keymap.get());
++
++        for (uint32_t i = 0; i < num_layouts; i++) {
++            uint32_t layout = (preferredLayout + i) % num_layouts;
++            if (simulatedKeysym(KEY_CAPSLOCK, layout, 0, false) != XKB_KEY_Caps_Lock)
++                continue;
++            for (xkb_keycode_t keycode = xkb_keymap_min_keycode(m_keymap.get()); keycode <= max; keycode++) {
++                uint32_t code = keycode - EVDEV_OFFSET;
++                for (uint level = 0; level < TYPED_LEVELS; level++) {
++                    if (simulatedKeysym(code, layout, level, true) == keysym)
++                        return Code{level, code, layout};
++                }
++            }
++        }
++        return {};
++    }
++
++    // A dead key followed by a base key that compose into the character,
++    // e.g. dead_circumflex + e for ê. Uses the user's compose table, the same
++    // one clients use to handle dead keys.
++    std::optional<std::pair<Code, Code>> deadKeySequenceFromChar(uint32_t ch, uint32_t preferredLayout = 0)
++    {
++        if (!m_keymap || !m_composeTable)
++            return {};
++        ScopedXKBComposeState compose(xkb_compose_state_new(m_composeTable.get(), XKB_COMPOSE_STATE_NO_FLAGS));
++        if (!compose)
++            return {};
++
++        auto num_layouts = xkb_keymap_num_layouts(m_keymap.get());
++        const xkb_keycode_t max = xkb_keymap_max_keycode(m_keymap.get());
++
++        for (uint32_t i = 0; i < num_layouts; i++) {
++            uint32_t layout = (preferredLayout + i) % num_layouts;
++            std::vector<std::pair<Code, xkb_keysym_t>> deadKeys;
++            std::vector<std::pair<Code, xkb_keysym_t>> baseKeys;
++            for (xkb_keycode_t keycode = xkb_keymap_min_keycode(m_keymap.get()); keycode <= max; keycode++) {
++                uint32_t code = keycode - EVDEV_OFFSET;
++                for (uint level = 0; level < TYPED_LEVELS; level++) {
++                    xkb_keysym_t sym = simulatedKeysym(code, layout, level, false);
++                    if (sym == XKB_KEY_NoSymbol)
++                        continue;
++                    if (isDeadKeysym(sym))
++                        deadKeys.push_back({Code{level, code, layout}, sym});
++                    else
++                        baseKeys.push_back({Code{level, code, layout}, sym});
++                }
++            }
++            for (const auto &[deadCode, deadSym] : deadKeys) {
++                for (const auto &[baseCode, baseSym] : baseKeys) {
++                    xkb_compose_state_reset(compose.get());
++                    xkb_compose_state_feed(compose.get(), deadSym);
++                    xkb_compose_state_feed(compose.get(), baseSym);
++                    if (xkb_compose_state_get_status(compose.get()) == XKB_COMPOSE_COMPOSED
++                        && xkb_keysym_to_utf32(xkb_compose_state_get_one_sym(compose.get())) == ch)
++                        return std::make_pair(deadCode, baseCode);
++                }
++            }
++        }
++        return {};
++    }
++
+     void keyboardKeymap(int32_t fd, uint32_t size)
+     {
+         char *map_str = static_cast<char *>(mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0));
+@@ -113,9 +232,26 @@ private:
+             std::cout << "Failed to create the xkb state";
+             return;
+         }
++        m_composeTable.reset(xkb_compose_table_new_from_locale(m_ctx.get(), composeLocale(), XKB_COMPOSE_COMPILE_NO_FLAGS));
++    }
++
++    static const char *composeLocale()
++    {
++        for (const char *var : {"LC_ALL", "LC_CTYPE", "LANG"}) {
++            const char *value = std::getenv(var);
++            if (value && *value)
++                return value;
++        }
++        return "C";
++    }
++
++    static bool isDeadKeysym(xkb_keysym_t sym)
++    {
++        return sym >= XKB_KEY_dead_grave && sym <= XKB_KEY_dead_longsolidusoverlay;
+     }
+ 
+     ScopedXKBContext m_ctx;
+     ScopedXKBKeymap m_keymap;
+     ScopedXKBState m_state;
++    ScopedXKBComposeTable m_composeTable;
+ };
+-- 
+2.56.1
+
