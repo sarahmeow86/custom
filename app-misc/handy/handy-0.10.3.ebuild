@@ -247,7 +247,7 @@ CRATES="
 	half@2.7.1
 	handy-cpal@0.18.2
 	handy-keys@0.3.5
-	handy-recorder@0.1.1
+	handy-recorder@0.1.2
 	hashbrown@0.12.3
 	hashbrown@0.14.5
 	hashbrown@0.15.5
@@ -460,7 +460,7 @@ CRATES="
 	proc-macro2@1.0.106
 	ptr_meta@0.1.4
 	ptr_meta_derive@0.1.4
-	pulseaudio@0.3.1
+	pulseaudio@0.3.2
 	pxfm@0.1.27
 	quick-error@2.0.1
 	quick-xml@0.38.4
@@ -663,8 +663,9 @@ CRATES="
 	tracing-attributes@0.1.31
 	tracing-core@0.1.36
 	tracing@0.1.44
-	transcribe-cpp-sys@0.4.2
-	transcribe-cpp@0.4.2
+	transcribe-cpp-sys@0.6.0
+	transcribe-cpp-types@0.6.0
+	transcribe-cpp@0.6.0
 	transpose@0.2.3
 	tray-icon@0.24.1
 	tree_magic_mini@3.2.2
