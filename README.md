@@ -9,12 +9,12 @@ This overlay provides packages not available in the official Gentoo repository, 
 - **x11-misc/circle-flags-svg** - Collection of circular SVG country and language flags
 - **app-admin/topgrade** - Upgrades everything on the system with a single command
 - **games-util/input-remapper** - Change and program the mapping of input device buttons (fixes a broken shebang present in GURU's ebuild)
-- **app-misc/handy** - Offline speech-to-text dictation app using local whisper.cpp/ONNX models (~amd64)
-- **gui-apps/kwtype** - Virtual keyboard input tool for KDE Plasma Wayland, used by app-misc/handy to type accented characters (~amd64)
-- **dev-lang/bun-bin** - JavaScript runtime and package manager, needed to build app-misc/handy's frontend (~amd64 ~arm64)
-- **sci-libs/onnxruntime** - ONNX Runtime machine learning inference library, used by app-misc/handy (~amd64)
-- **dev-cpp/safeint** - C++ integer overflow protection library, needed to build sci-libs/onnxruntime (~amd64)
-- **sci-libs/dlpack** - Common in-memory tensor structure, needed by sci-libs/onnxruntime with USE=python (~amd64)
+- **app-misc/handy** - Offline speech-to-text dictation app using local whisper.cpp/ONNX models
+- **gui-apps/kwtype** - Virtual keyboard input tool for KDE Plasma Wayland, used by app-misc/handy to type accented characters
+- **dev-lang/bun-bin** - JavaScript runtime and package manager, needed to build app-misc/handy's frontend
+- **sci-libs/onnxruntime** - ONNX Runtime machine learning inference library, used by app-misc/handy
+- **dev-cpp/safeint** - C++ integer overflow protection library, needed to build sci-libs/onnxruntime
+- **sci-libs/dlpack** - Common in-memory tensor structure, needed by sci-libs/onnxruntime with USE=python
   
 ## Installation
 
@@ -39,7 +39,7 @@ The `Autobump` workflow (`.github/workflows/autobump.yml`) runs every day and fo
 
 ## Notes
 
-- All packages are marked as stable; most target `amd64 x86`, a few (app-admin/topgrade, games-util/input-remapper) are `amd64`-only
+- All packages are marked as stable; most target `amd64 x86`, while app-admin/topgrade, games-util/input-remapper, app-misc/handy and its dependencies are `amd64`-only (dev-lang/bun-bin also `arm64`)
 - Source packages are fetched from packages.linuxmint.com, crates.io and GitHub
 - app-misc/handy's src_compile reaches the network (RESTRICT="network-sandbox") to run `bun install`/`bun run build` for its JS frontend, since there's no Gentoo vendoring tool for the Bun/npm ecosystem equivalent to pycargoebuild for Rust
 - The overlay uses EAPI=8
