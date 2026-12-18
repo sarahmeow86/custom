@@ -37,5 +37,26 @@
 		"type": "mint",
 		"pool": "c/circle-flags",
 		"pattern": "circle-flags_([0-9.]+)\\+mint1\\.tar\\.xz"
+	},
+	"dev-lang/bun-bin": {
+		"type": "github-release",
+		"repo": "oven-sh/bun",
+		"tag_prefix": "bun-"
+	},
+	"sci-libs/onnxruntime": {
+		"type": "github-release",
+		"repo": "microsoft/onnxruntime",
+		"prepare": true,
+		"review": true
+	},
+	"dev-cpp/safeint": {
+		"type": "github-release",
+		"repo": "dcleblanc/SafeInt",
+		"prepare": true
+	},
+	"sci-libs/dlpack": {
+		"type": "github-release",
+		"repo": "dmlc/dlpack",
+		"prepare": true
 	}
 }

@@ -31,7 +31,7 @@ from portage.versions import vercmp
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)$")
+VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*[a-z]?)$")
 
 
 def log(msg):
@@ -79,6 +79,7 @@ def newest(versions):
 
 def upstream_github_release(cp, cfg, current):
     tag = gh_api(f"repos/{cfg['repo']}/releases/latest")["tag_name"]
+    tag = tag.removeprefix(cfg.get("tag_prefix", ""))
     m = VERSION_RE.match(tag)
     return (m.group(1) if m else None), {}
 

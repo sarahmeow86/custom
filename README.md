@@ -11,10 +11,12 @@ This overlay provides packages not available in the official Gentoo repository, 
 - **games-util/input-remapper** - Change and program the mapping of input device buttons (fixes a broken shebang present in GURU's ebuild)
 - **app-misc/handy** - Offline speech-to-text dictation app using local whisper.cpp/ONNX models (~amd64)
 - **gui-apps/kwtype** - Virtual keyboard input tool for KDE Plasma Wayland, used by app-misc/handy to type accented characters (~amd64)
+- **dev-lang/bun-bin** - JavaScript runtime and package manager, needed to build app-misc/handy's frontend (~amd64 ~arm64)
+- **sci-libs/onnxruntime** - ONNX Runtime machine learning inference library, used by app-misc/handy (~amd64)
+- **dev-cpp/safeint** - C++ integer overflow protection library, needed to build sci-libs/onnxruntime (~amd64)
+- **sci-libs/dlpack** - Common in-memory tensor structure, needed by sci-libs/onnxruntime with USE=python (~amd64)
   
 ## Installation
-
-app-misc/handy also needs [GURU](https://wiki.gentoo.org/wiki/Project:GURU) (dev-lang/bun-bin, sci-libs/onnxruntime): `sudo eselect repository enable guru`.
 
 1. Add the overlay using eselect-repository:
 ```bash
@@ -47,6 +49,12 @@ The `Autobump` workflow (`.github/workflows/autobump.yml`) runs every day and fo
 www-client/brave-origin (with its -beta and -nightly channels) used to live here and has moved to
 [another-brave-overlay](https://github.com/falbrechtskirchinger/another-brave-overlay) by falbrechtskirchinger,
 which the ebuilds here were based on: install it from there.
+
+## Credits
+
+dev-lang/bun-bin, sci-libs/onnxruntime, dev-cpp/safeint and sci-libs/dlpack come from
+[GURU](https://wiki.gentoo.org/wiki/Project:GURU), so that app-misc/handy installs from this overlay and
+::gentoo alone.
 
 ## License
 
