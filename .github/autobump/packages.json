@@ -1,19 +1,4 @@
 {
-	"www-client/brave-origin": {
-		"type": "brave",
-		"channel": "Release",
-		"arches": ["amd64", "arm64"]
-	},
-	"www-client/brave-origin-beta": {
-		"type": "brave",
-		"channel": "Beta",
-		"arches": ["amd64"]
-	},
-	"www-client/brave-origin-nightly": {
-		"type": "brave",
-		"channel": "Nightly",
-		"arches": ["amd64"]
-	},
 	"app-admin/topgrade": {
 		"type": "github-release",
 		"repo": "topgrade-rs/topgrade",

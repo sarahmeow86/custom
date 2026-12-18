@@ -77,27 +77,6 @@ def newest(versions):
     return best
 
 
-def upstream_brave(cp, cfg, current):
-    pn = cp.split("/")[1]
-    found = []
-    for page in (1, 2, 3):
-        for rel in gh_api(f"repos/brave/brave-browser/releases?per_page=100&page={page}"):
-            if not (rel.get("name") or "").startswith(cfg["channel"] + " "):
-                continue
-            m = VERSION_RE.match(rel["tag_name"])
-            if not m:
-                continue
-            ver = m.group(1)
-            assets = {a["name"] for a in rel["assets"]}
-            needed = {f"{pn}_{ver}_{arch}.deb{ext}"
-                      for arch in cfg["arches"] for ext in ("", ".sha256", ".sha256.asc")}
-            if needed <= assets:
-                found.append(ver)
-        if found:
-            break
-    return newest(found), {}
-
-
 def upstream_github_release(cp, cfg, current):
     tag = gh_api(f"repos/{cfg['repo']}/releases/latest")["tag_name"]
     m = VERSION_RE.match(tag)
@@ -124,7 +103,6 @@ def upstream_mint(cp, cfg, current):
 
 
 UPSTREAMS = {
-    "brave": upstream_brave,
     "github-release": upstream_github_release,
     "github-tag": upstream_github_tag,
     "github-commit": upstream_github_commit,
