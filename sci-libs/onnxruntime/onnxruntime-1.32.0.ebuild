@@ -7,7 +7,7 @@ PYTHON_COMPAT=( python3_{13..14} )
 
 inherit cmake edo flag-o-matic python-r1
 
-EIGEN_COMMIT="1d8b82b0740839c0de7f1242a3585e3390ff5f33"
+EIGEN_COMMIT="bc3b39870ecb690a623a3f49149a358b95c5781d"
 
 DESCRIPTION="Cross-platform, high performance ML inferencing and training accelerator"
 HOMEPAGE="
@@ -16,8 +16,7 @@ HOMEPAGE="
 "
 SRC_URI="
 	https://github.com/microsoft/onnxruntime/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
-	https://gitlab.com/libeigen/eigen/-/archive/${EIGEN_COMMIT}/eigen-${EIGEN_COMMIT}.tar.bz2 ->
-		eigen-3.4.0_p20250216.tar.bz2
+	https://github.com/eigen-mirror/eigen/archive/${EIGEN_COMMIT}.tar.gz -> eigen-${EIGEN_COMMIT}.tar.gz
 "
 
 LICENSE="MIT"
@@ -74,10 +73,19 @@ PATCHES=(
 	"${FILESDIR}/${PN}-1.22.2-relax-the-dependency-on-flatbuffers.patch"
 	"${FILESDIR}/${PN}-1.24.4-no-werror.patch"
 	"${FILESDIR}/${PN}-1.26.0-r1-prevent-generation-of-PIE.patch"
-	"${FILESDIR}/${PN}-1.28.0-use-system-libraries.patch"
+	"${FILESDIR}/${PN}-1.32.0-use-system-libraries.patch"
 )
 
 CMAKE_USE_DIR="${S}/cmake"
+
+src_prepare() {
+	cmake_src_prepare
+
+	# FETCHCONTENT_SOURCE_DIR_EIGEN3 skips the PATCH_COMMAND of cmake/external/eigen.cmake
+	pushd "${WORKDIR}/eigen-${EIGEN_COMMIT}" >/dev/null || die
+	eapply "${S}"/cmake/patches/eigen/sse2-pcmp-lt-int64-sign.patch
+	popd >/dev/null || die
+}
 
 # The `$(python_get_sitedir)/onnx/onnx-ml.proto` file is used during tests
 python_check_deps() {
