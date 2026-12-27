@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -17,16 +17,16 @@ KEYWORDS="amd64"
 IUSE="test"
 RESTRICT="!test? ( test )"
 
-PATCHES=(
-	"${FILESDIR}/${PN}-3.0.28a-install-the-library.patch"
-	"${FILESDIR}/${PN}-3.0.28a-make-tests-optional.patch"
-	"${FILESDIR}/${PN}-3.0.28a-remove-broken-tests.patch"
-	"${FILESDIR}/${PN}-3.0.28a-strip-O3.patch"
-)
+src_prepare() {
+	# respect the user's optimization level in the tests
+	sed -i -e "s/-O3 //" Test/{Clang,Gcc}Test/CMakeLists.txt || die
+
+	cmake_src_prepare
+}
 
 src_configure() {
 	local mycmakeargs=(
-		-DBUILD_TESTING=$(usex test)
+		-DSAFEINT_BUILD_TESTING=$(usex test)
 	)
 
 	cmake_src_configure
