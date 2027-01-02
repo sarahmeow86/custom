@@ -12,7 +12,9 @@ CRATES="
 	ahash@0.8.12
 	aho-corasick@1.1.4
 	alloc-no-stdlib@2.0.4
+	alloc-no-stdlib@3.0.0
 	alloc-stdlib@0.2.2
+	alloc-stdlib@0.3.0
 	allocator-api2@0.2.21
 	alsa-sys@0.4.0
 	alsa@0.11.0
@@ -65,7 +67,9 @@ CRATES="
 	borsh-derive@1.6.0
 	borsh@1.6.0
 	brotli-decompressor@5.0.0
+	brotli-decompressor@6.4.2
 	brotli@8.0.2
+	brotli@9.1.6
 	bumpalo@3.20.2
 	byte-unit@5.2.0
 	bytecheck@0.6.12
@@ -79,11 +83,12 @@ CRATES="
 	camino@1.2.2
 	cargo-platform@0.1.9
 	cargo_metadata@0.19.2
-	cargo_toml@0.22.3
+	cargo_toml@1.0.1
 	cast@0.3.0
 	cbindgen@0.29.2
 	cc@1.2.56
 	cesu8@1.1.0
+	cfb@0.14.0
 	cfb@0.7.3
 	cfg-expr@0.15.8
 	cfg-expr@0.20.6
@@ -123,10 +128,11 @@ CRATES="
 	crunchy@0.2.4
 	crypto-common@0.1.7
 	cssparser-macros@0.6.1
+	cssparser-macros@0.7.1
 	cssparser@0.29.6
 	cssparser@0.36.0
-	ctor-proc-macro@0.0.7
-	ctor@0.8.0
+	cssparser@0.37.0
+	ctor@1.0.15
 	darling@0.21.3
 	darling_core@0.21.3
 	darling_macro@0.21.3
@@ -143,6 +149,7 @@ CRATES="
 	dirs-sys@0.5.0
 	dirs@4.0.0
 	dirs@6.0.0
+	dirs@7.0.0
 	dispatch2@0.3.0
 	dispatch@0.2.0
 	displaydoc@0.2.5
@@ -150,12 +157,11 @@ CRATES="
 	dlopen2_derive@0.4.3
 	document-features@0.2.12
 	dom_query@0.27.0
+	dom_query@0.28.0
 	downcast-rs@1.2.1
 	dpi@0.1.2
 	dtoa-short@0.3.5
 	dtoa@1.0.11
-	dtor-proc-macro@0.0.6
-	dtor@0.3.0
 	dunce@1.0.5
 	dyn-clone@1.0.20
 	earshot@1.2.2
@@ -246,7 +252,7 @@ CRATES="
 	h2@0.4.13
 	half@2.7.1
 	handy-cpal@0.18.2
-	handy-keys@0.3.5
+	handy-keys@0.3.6
 	handy-recorder@0.1.2
 	hashbrown@0.12.3
 	hashbrown@0.14.5
@@ -260,6 +266,7 @@ CRATES="
 	hound@3.5.1
 	html5ever@0.29.1
 	html5ever@0.38.0
+	html5ever@0.39.0
 	http-body-util@0.1.3
 	http-body@1.0.1
 	http-range@0.1.5
@@ -288,6 +295,7 @@ CRATES="
 	indexmap@2.13.0
 	indicatif@0.18.4
 	infer@0.19.0
+	infer@0.22.0
 	inotify-sys@0.1.5
 	inotify@0.10.2
 	ipnet@2.11.0
@@ -307,7 +315,9 @@ CRATES="
 	jni@0.22.4
 	js-sys@0.3.87
 	json-patch@3.0.1
+	json-patch@4.2.0
 	jsonptr@0.6.3
+	jsonptr@0.7.1
 	keyboard-types@0.7.0
 	kuchikiki@0.8.8-speedreader
 	lazy_static@1.5.0
@@ -320,6 +330,7 @@ CRATES="
 	libm@0.2.16
 	libredox@0.1.12
 	libsqlite3-sys@0.35.0
+	link-section@0.19.5
 	linux-raw-sys@0.11.0
 	litemap@0.8.1
 	litrs@1.0.0
@@ -331,6 +342,7 @@ CRATES="
 	malloc_buf@0.0.6
 	markup5ever@0.14.1
 	markup5ever@0.38.0
+	markup5ever@0.39.0
 	match_token@0.1.0
 	matches@0.1.10
 	memchr@2.8.0
@@ -527,7 +539,8 @@ CRATES="
 	security-framework@3.7.0
 	selectors@0.24.0
 	selectors@0.36.1
-	semver@1.0.27
+	selectors@0.38.0
+	semver@1.0.28
 	serde-untagged@0.1.9
 	serde@1.0.228
 	serde_core@1.0.228
@@ -536,7 +549,7 @@ CRATES="
 	serde_json@1.0.149
 	serde_repr@0.1.20
 	serde_spanned@0.6.9
-	serde_spanned@1.0.4
+	serde_spanned@1.1.3
 	serde_urlencoded@0.7.1
 	serde_with@3.16.1
 	serde_with_macros@3.16.1
@@ -574,7 +587,7 @@ CRATES="
 	strum@0.24.1
 	strum_macros@0.24.3
 	subtle@2.6.1
-	swift-rs@1.0.7
+	swift-rs@1.0.9
 	symphonia-adapter-libopus@0.2.9
 	symphonia-bundle-flac@0.5.5
 	symphonia-bundle-mp3@0.5.5
@@ -604,7 +617,7 @@ CRATES="
 	tar@0.4.44
 	target-lexicon@0.12.16
 	target-lexicon@0.13.3
-	tauri-build@2.6.3
+	tauri-build@2.7.0
 	tauri-codegen@2.6.3
 	tauri-macros@2.6.3
 	tauri-plugin-autostart@2.5.1
@@ -625,7 +638,7 @@ CRATES="
 	tauri-runtime@2.11.3
 	tauri-specta-macros@2.0.0-rc.16
 	tauri-specta@2.0.0-rc.21
-	tauri-utils@2.9.3
+	tauri-utils@2.10.4
 	tauri-winres@0.3.5
 	tauri@2.11.5
 	tempfile@3.25.0
@@ -649,13 +662,15 @@ CRATES="
 	tokio@1.49.0
 	toml@0.8.2
 	toml@0.9.12+spec-1.1.0
+	toml@1.2.3+spec-1.1.0
 	toml_datetime@0.6.3
 	toml_datetime@0.7.5+spec-1.1.0
+	toml_datetime@1.1.3+spec-1.1.0
 	toml_edit@0.19.15
 	toml_edit@0.20.2
 	toml_edit@0.23.10+spec-1.0.0
-	toml_parser@1.0.9+spec-1.1.0
-	toml_writer@1.0.6+spec-1.1.0
+	toml_parser@1.1.7+spec-1.1.0
+	toml_writer@1.2.0+spec-1.1.0
 	tower-http@0.6.8
 	tower-layer@0.3.3
 	tower-service@0.3.3
@@ -673,11 +688,6 @@ CRATES="
 	typeid@1.0.3
 	typenum@1.19.0
 	uds_windows@1.1.0
-	unic-char-property@0.9.0
-	unic-char-range@0.9.0
-	unic-common@0.9.0
-	unic-ucd-ident@0.9.0
-	unic-ucd-version@0.9.0
 	unicode-ident@1.0.24
 	unicode-segmentation@1.12.0
 	unicode-width@0.2.2
@@ -688,7 +698,7 @@ CRATES="
 	ureq-proto@0.5.3
 	ureq@3.2.0
 	url@2.5.8
-	urlpattern@0.3.0
+	urlpattern@0.6.0
 	utf-8@0.7.6
 	utf8-width@0.1.8
 	utf8_iter@1.0.4
@@ -816,6 +826,7 @@ CRATES="
 	windows_x86_64_msvc@0.53.1
 	winnow@0.5.40
 	winnow@0.7.14
+	winnow@1.0.5
 	winreg@0.10.1
 	winreg@0.55.0
 	wit-bindgen-core@0.51.0
@@ -860,8 +871,8 @@ CRATES="
 declare -A GIT_CRATES=(
 	[hf-hub]='https://github.com/cjpais/hf-hub;fc273554a88ce5f5372c84386a9adf535ba71a1c;hf-hub-%commit%'
 	[rdev]='https://github.com/rustdesk-org/rdev;a90dbe1172f8832f54c97c62e823c5a34af5fdfe;rdev-%commit%'
-	[tao-macros]='https://github.com/cjpais/tao;c3bee28c1d446d95f08c95c3b6f8d4bde052b876;tao-%commit%/tao-macros'
-	[tao]='https://github.com/cjpais/tao;c3bee28c1d446d95f08c95c3b6f8d4bde052b876;tao-%commit%'
+	[tao-macros]='https://github.com/cjpais/tao;0d64c7bd716b7b24e092353c7839a728118927cc;tao-%commit%/tao-macros'
+	[tao]='https://github.com/cjpais/tao;0d64c7bd716b7b24e092353c7839a728118927cc;tao-%commit%'
 	[tauri-nspanel]='https://github.com/ahkohd/tauri-nspanel;da9c9a8d4eb7f0524a2508988df1a7d9585b4904;tauri-nspanel-%commit%'
 )
 
